@@ -1,81 +1,148 @@
-// Importar librerías
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 
-// Inicializar app
 const app = express();
 const PORT = 3001;
 
-// Middleware
 app.use(cors());
 app.use(bodyParser.json());
 
-// Base de datos simulada
+// 🟢 Base de datos simulada
 let usuarios = [];
+let clientes = [];
+let productos = [];
+let proveedores = [];
 
-/*
-  🟩 RUTA PRINCIPAL (PRUEBA EN NAVEGADOR)
-*/
+// ================== RUTA PRINCIPAL ==================
 app.get("/", (req, res) => {
-  res.send("API Soldry funcionando correctamente 🚀");
+  res.send("API Soldry ERP funcionando 🚀");
 });
 
-/*
-  🟦 REGISTRO DE USUARIO
-  Recibe: usuario y contraseña
-*/
+// ================== USUARIOS ==================
+
+// REGISTRO
 app.post("/registro", (req, res) => {
   const { usuario, password } = req.body;
 
-  // Validar campos vacíos
   if (!usuario || !password) {
-    return res.status(400).json({
-      mensaje: "Todos los campos son obligatorios",
-    });
+    return res.status(400).json({ mensaje: "Campos obligatorios" });
   }
 
-  // Verificar si el usuario ya existe
-  const existe = usuarios.find((u) => u.usuario === usuario);
-
+  const existe = usuarios.find(u => u.usuario === usuario);
   if (existe) {
-    return res.status(400).json({
-      mensaje: "El usuario ya existe",
-    });
+    return res.status(400).json({ mensaje: "Usuario ya existe" });
   }
 
-  // Guardar usuario
   usuarios.push({ usuario, password });
 
-  res.json({
-    mensaje: "Usuario registrado correctamente ✅",
-  });
+  res.json({ mensaje: "Usuario registrado correctamente ✅" });
 });
 
-/*
-  🟦 LOGIN DE USUARIO
-  Recibe: usuario y contraseña
-*/
+// LOGIN
 app.post("/login", (req, res) => {
   const { usuario, password } = req.body;
 
-  // Buscar usuario
   const user = usuarios.find(
-    (u) => u.usuario === usuario && u.password === password
+    u => u.usuario === usuario && u.password === password
   );
 
   if (user) {
-    return res.json({
-      mensaje: "Autenticación satisfactoria ✅",
-    });
+    res.json({ mensaje: "Login exitoso ✅" });
   } else {
-    return res.status(401).json({
-      mensaje: "Error en la autenticación ❌",
-    });
+    res.status(401).json({ mensaje: "Error en login ❌" });
   }
 });
 
-// Iniciar servidor
+// ================== CLIENTES ==================
+
+// LISTAR
+app.get("/clientes", (req, res) => {
+  res.json(clientes);
+});
+
+// CREAR
+app.post("/clientes", (req, res) => {
+  const { nombre, telefono } = req.body;
+
+  if (!nombre) {
+    return res.status(400).json({ mensaje: "Nombre obligatorio" });
+  }
+
+  clientes.push({ nombre, telefono });
+
+  res.json({ mensaje: "Cliente agregado ✅" });
+});
+
+// ELIMINAR
+app.delete("/clientes/:id", (req, res) => {
+  const id = req.params.id;
+
+  clientes.splice(id, 1);
+
+  res.json({ mensaje: "Cliente eliminado ✅" });
+});
+
+// ================== PRODUCTOS ==================
+
+// LISTAR
+app.get("/productos", (req, res) => {
+  res.json(productos);
+});
+
+// CREAR
+app.post("/productos", (req, res) => {
+  const { nombre, precio } = req.body;
+
+  if (!nombre || !precio) {
+    return res.status(400).json({ mensaje: "Datos obligatorios" });
+  }
+
+  productos.push({ nombre, precio });
+
+  res.json({ mensaje: "Producto agregado ✅" });
+});
+
+// ELIMINAR
+app.delete("/productos/:id", (req, res) => {
+  const id = req.params.id;
+
+  productos.splice(id, 1);
+
+  res.json({ mensaje: "Producto eliminado ✅" });
+});
+
+// ================== PROVEEDORES ==================
+
+// LISTAR
+app.get("/proveedores", (req, res) => {
+  res.json(proveedores);
+});
+
+// CREAR
+app.post("/proveedores", (req, res) => {
+  const { nombre, empresa } = req.body;
+
+  if (!nombre) {
+    return res.status(400).json({ mensaje: "Nombre obligatorio" });
+  }
+
+  proveedores.push({ nombre, empresa });
+
+  res.json({ mensaje: "Proveedor agregado ✅" });
+});
+
+// ELIMINAR
+app.delete("/proveedores/:id", (req, res) => {
+  const id = req.params.id;
+
+  proveedores.splice(id, 1);
+
+  res.json({ mensaje: "Proveedor eliminado ✅" });
+});
+
+// ================== SERVIDOR ==================
+
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
